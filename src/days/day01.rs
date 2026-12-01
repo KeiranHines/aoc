@@ -2,24 +2,24 @@
 
 use std::collections::HashMap;
 
-pub fn part1(input: &str) -> u64 {
+pub fn part1(input: &str) -> u32 {
     let freq = input.lines().fold(HashMap::new(), |mut acc, s| {
-        let num = s.parse::<u64>().unwrap_or(0);
+        let num = s.parse::<u32>().unwrap_or(0);
         *acc.entry(num).or_insert(0) += 1;
         acc
     });
-    let mut entties = freq.iter().collect::<Vec<(&u64, &i32)>>();
+    let mut entties = freq.iter().collect::<Vec<(&u32, &i32)>>();
     entties.sort_unstable_by(|a,b| b.1.cmp(a.1));
     entties.into_iter().take(3).map(|(k , _ )| k).product()
 }
 
-pub fn part2(input: &str) -> u64 {
+pub fn part2(input: &str) -> u32 {
     let freq = input.lines().fold(HashMap::new(), |mut acc, s| {
-        let num = s.parse::<u64>().unwrap_or(0);
+        let num = s.parse::<u32>().unwrap_or(0);
         *acc.entry(num).or_insert(0) += 1;
         acc
     });
-    let mut entties = freq.iter().collect::<Vec<(&u64, &i32)>>();
+    let mut entties = freq.iter().collect::<Vec<(&u32, &i32)>>();
     entties.sort_unstable_by(|a,b| a.1.cmp(b.1));
     entties.into_iter().take(3).map(|(k , _ )| k).product()
 }
