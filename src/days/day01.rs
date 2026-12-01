@@ -43,6 +43,8 @@ fn insert(best: &mut [(u32, u16); 3], value: u32, count: u16, better: impl Fn(u1
     }
 }
 
+// Honorary bash solution
+// sort inputs/day01.txt|uniq -c|sort|tail -3|cut -d ' ' -f 8|paste -sd*|bc
 pub fn part1(input: &str) -> u32 {
     let mut best = [(0u32, 0u16); 3];
     for (value, &count) in counts(input).iter().enumerate() {
@@ -51,6 +53,8 @@ pub fn part1(input: &str) -> u32 {
     best.iter().map(|&(k, _)| k).product()
 }
 
+// Honorary bash solution
+// sort inputs/day01.txt|uniq -c|sort|head -3|cut -d ' ' -f 8|paste -sd*|bc
 pub fn part2(input: &str) -> u32 {
     let mut best = [(0u32, u16::MAX); 3];
     for (value, &count) in counts(input).iter().enumerate() {
