@@ -1,76 +1,26 @@
 //! https://adventofcode.com/2026/day/2
 
-pub fn part1(input: &str) -> u64 {
-    let mut loc = b'r';
-    let mut count = 0;
+// Not a Hash Map :judgement_duck
+const RANK: [u8; 256] = {
+    let mut t = [0u8; 256];
+    t[b'r' as usize] = 0;
+    t[b'o' as usize] = 1;
+    t[b'y' as usize] = 2;
+    t[b'g' as usize] = 3;
+    t[b'b' as usize] = 4;
+    t[b'v' as usize] = 5;
+    t
+};
 
-    input.bytes().for_each(|c| {
-        count += match loc {
-            b'r' => match c {
-                b'r' => 6,
-                b'o' => 1,
-                b'y' => 2,
-                b'g' => 3,
-                b'b' => 4,
-                b'v' => 5,
-                _ => 0,
-            },
-            b'o' => match c {
-                b'r' => 5,
-                b'o' => 6,
-                b'y' => 1,
-                b'g' => 2,
-                b'b' => 3,
-                b'v' => 4,
-                _ => 0,
-            },
-
-            b'y' => match c {
-                b'r' => 4,
-                b'o' => 5,
-                b'y' => 6,
-                b'g' => 1,
-                b'b' => 2,
-                b'v' => 3,
-                _ => 0,
-            },
-
-            b'g' => match c {
-                b'r' => 3,
-                b'o' => 4,
-                b'y' => 5,
-                b'g' => 6,
-                b'b' => 1,
-                b'v' => 2,
-                _ => 0,
-            },
-
-            b'b' => match c {
-                b'r' => 2,
-                b'o' => 3,
-                b'y' => 4,
-                b'g' => 5,
-                b'b' => 6,
-                b'v' => 1,
-                _ => 0,
-            },
-
-            b'v' => match c {
-                b'r' => 1,
-                b'o' => 2,
-                b'y' => 3,
-                b'g' => 4,
-                b'b' => 5,
-                b'v' => 6,
-                _ => 0,
-            },
-
-            _ => 0,
-        };
-        loc = c;
-    });
-
-    count
+pub fn part1(input: &str) -> usize {
+    let s = input.trim_end().as_bytes();
+    let mut wraps = 0;
+    wraps += s
+        .windows(2)
+        .filter(|w| RANK[w[0] as usize] > RANK[w[1] as usize])
+        .count();
+    // Always start at r so final will be the last value + 6 time we wrap
+    RANK[*s.last().unwrap() as usize] as usize + 6 * wraps
 }
 
 pub fn part2(input: &str) -> usize {
@@ -82,16 +32,14 @@ pub fn part2(input: &str) -> usize {
     let mut y = false;
     let mut g = false;
     let mut b = false;
-    let mut v = false;
     let mut t = 0;
-    input.trim().bytes().for_each(|c| {
+    input.trim_end().as_bytes().iter().for_each(|c| {
         t += 6;
         match c {
             b'o' => o = true,
             b'y' => y = true,
             b'g' => g = true,
             b'b' => b = true,
-            b'v' => v = true,
             _ => {}
         };
     });
