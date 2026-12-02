@@ -24,30 +24,12 @@ pub fn part1(input: &str) -> usize {
 }
 
 pub fn part2(input: &str) -> usize {
-    // Technically correct solution asssuming you have atleast
-    // one of each char in the input.
-    // -5 one for each transition r->v
-    //input.trim().len()*6-4
-    let mut o = false;
-    let mut y = false;
-    let mut g = false;
-    let mut b = false;
-    let mut t = 0;
-    input.trim_end().as_bytes().iter().for_each(|c| {
-        t += 6;
-        match c {
-            b'o' => o = true,
-            b'y' => y = true,
-            b'g' => g = true,
-            b'b' => b = true,
-            _ => {}
-        };
-    });
-    t -= if o { 1 } else { 2 };
-    t -= if y { 1 } else { 2 };
-    t -= if g { 1 } else { 2 };
-    t -= if b { 1 } else { 2 };
-    t
+    let s = input.trim_end().as_bytes();
+    let missing = [b'o', b'y', b'g', b'b', b'v']
+        .iter()
+        .filter(|c| !s.contains(c))
+        .count();
+    6 * s.len() - 4 - missing
 }
 
 #[cfg(test)]
