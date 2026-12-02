@@ -11,13 +11,14 @@ fn counts(input: &str) -> [u16; MAX_VALUE] {
         if b.is_ascii_digit() {
             num = num * 10 + (b - b'0') as usize;
             in_num = true;
-        } else if in_num { // New line, we have the number, add it.
+        } else if in_num {
+            // New line, we have the number, add it.
             counts[num] += 1;
             num = 0;
             in_num = false;
         }
     }
-    // At the end of the file, doesn't have a new line at end. 
+    // At the end of the file, doesn't have a new line at end.
     // Add the last number.
     if in_num {
         counts[num] += 1;
