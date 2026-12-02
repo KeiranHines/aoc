@@ -1,73 +1,72 @@
 //! https://adventofcode.com/2026/day/2
 
 pub fn part1(input: &str) -> u64 {
-    let mut loc = 'r';
+    let mut loc = b'r';
     let mut count = 0;
 
-    input.chars().for_each(|c| {
-        let add = match loc {
-            'r' => match c {
-                'r' => 6,
-                'o' => 1,
-                'y' => 2,
-                'g' => 3,
-                'b' => 4,
-                'v' => 5,
+    input.bytes().for_each(|c| {
+        count += match loc {
+            b'r' => match c {
+                b'r' => 6,
+                b'o' => 1,
+                b'y' => 2,
+                b'g' => 3,
+                b'b' => 4,
+                b'v' => 5,
                 _ => 0,
             },
-            'o' => match c {
-                'r' => 5,
-                'o' => 6,
-                'y' => 1,
-                'g' => 2,
-                'b' => 3,
-                'v' => 4,
-                _ => 0,
-            },
-
-            'y' => match c {
-                'r' => 4,
-                'o' => 5,
-                'y' => 6,
-                'g' => 1,
-                'b' => 2,
-                'v' => 3,
+            b'o' => match c {
+                b'r' => 5,
+                b'o' => 6,
+                b'y' => 1,
+                b'g' => 2,
+                b'b' => 3,
+                b'v' => 4,
                 _ => 0,
             },
 
-            'g' => match c {
-                'r' => 3,
-                'o' => 4,
-                'y' => 5,
-                'g' => 6,
-                'b' => 1,
-                'v' => 2,
+            b'y' => match c {
+                b'r' => 4,
+                b'o' => 5,
+                b'y' => 6,
+                b'g' => 1,
+                b'b' => 2,
+                b'v' => 3,
                 _ => 0,
             },
 
-            'b' => match c {
-                'r' => 2,
-                'o' => 3,
-                'y' => 4,
-                'g' => 5,
-                'b' => 6,
-                'v' => 1,
+            b'g' => match c {
+                b'r' => 3,
+                b'o' => 4,
+                b'y' => 5,
+                b'g' => 6,
+                b'b' => 1,
+                b'v' => 2,
                 _ => 0,
             },
 
-            'v' => match c {
-                'r' => 1,
-                'o' => 2,
-                'y' => 3,
-                'g' => 4,
-                'b' => 5,
-                'v' => 6,
+            b'b' => match c {
+                b'r' => 2,
+                b'o' => 3,
+                b'y' => 4,
+                b'g' => 5,
+                b'b' => 6,
+                b'v' => 1,
+                _ => 0,
+            },
+
+            b'v' => match c {
+                b'r' => 1,
+                b'o' => 2,
+                b'y' => 3,
+                b'g' => 4,
+                b'b' => 5,
+                b'v' => 6,
                 _ => 0,
             },
 
             _ => 0,
         };
-        count += add;
         loc = c;
     });
 
@@ -79,28 +78,27 @@ pub fn part2(input: &str) -> usize {
     // one of each char in the input.
     // -5 one for each transition r->v
     //input.trim().len()*6-4
-    let mut r = 0;
-    let mut o = 0;
-    let mut y = 0;
-    let mut g = 0;
-    let mut b = 0;
-    let mut v = 0;
-    input.bytes().for_each(|c| {
+    let mut o = false;
+    let mut y = false;
+    let mut g = false;
+    let mut b = false;
+    let mut v = false;
+    let mut t = 0;
+    input.trim().bytes().for_each(|c| {
+        t += 6;
         match c {
-            b'r' => r += 6,
-            b'o' => o += 6,
-            b'y' => y += 6,
-            b'g' => g += 6,
-            b'b' => b += 6,
-            b'v' => v += 6,
+            b'o' => o = true,
+            b'y' => y = true,
+            b'g' => g = true,
+            b'b' => b = true,
+            b'v' => v = true,
             _ => {}
         };
     });
-    let mut t = r + o + y + g + b + v;
-    t -= if o > 0 { 1 } else { 2 };
-    t -= if y > 0 { 1 } else { 2 };
-    t -= if g > 0 { 1 } else { 2 };
-    t -= if b > 0 { 1 } else { 2 };
+    t -= if o { 1 } else { 2 };
+    t -= if y { 1 } else { 2 };
+    t -= if g { 1 } else { 2 };
+    t -= if b { 1 } else { 2 };
     t
 }
 
