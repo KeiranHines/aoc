@@ -14,22 +14,24 @@ const RANK: [u8; 256] = {
 
 pub fn part1(input: &str) -> usize {
     let s = input.trim_end().as_bytes();
-    let mut wraps = 0;
+    // Example doesn't start at r 
+    let mut wraps = (s[0] == b'r') as usize;
     wraps += s
         .windows(2)
-        .filter(|w| RANK[w[0] as usize] > RANK[w[1] as usize])
+        .filter(|w| RANK[w[0] as usize] >= RANK[w[1] as usize])
         .count();
-    // Always start at r so final will be the last value + 6 time we wrap
     RANK[*s.last().unwrap() as usize] as usize + 6 * wraps
 }
 
 pub fn part2(input: &str) -> usize {
     let s = input.trim_end().as_bytes();
-    let missing = [b'o', b'y', b'g', b'b', b'v']
+    let last = s
         .iter()
-        .filter(|c| !s.contains(c))
-        .count();
-    6 * s.len() - 4 - missing
+        .map(|&c| RANK[c as usize])
+        .filter(|&r| r > 0)
+        .min()
+        .unwrap_or(6) as usize;
+    6 * (s.len() - 1) + last
 }
 
 #[cfg(test)]
@@ -44,8 +46,12 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "add the example and expected answer"]
     fn part2_example() {
-        assert_eq!(part2(EXAMPLE).to_string(), "");
+        assert_eq!(part2("rybryb"), 32);
+        assert_eq!(part2("vrvbvg"), 33);
+        assert_eq!(part2("groovyyoyo"), 55);
+        assert_eq!(part2("roygbvroygbvroygbv"), 103);
     }
+
+    
 }
