@@ -4,19 +4,22 @@ use std::collections::HashSet;
 
 #[derive(Ord, PartialOrd, Hash, PartialEq, Eq, Debug)]
 struct Tree {
-    x: usize,
-    y: usize,
+    x: i64,
+    y: i64,
 }
 
 pub fn part1(input: &str) -> u64 {
     let mut trees = HashSet::new();
     let lines = input.trim().lines().collect::<Vec<_>>();
-    let max_y = lines.len();
-    let max_x = lines[0].len();
+    let max_y = lines.len() as i64;
+    let max_x = lines[0].len() as i64;
     lines.iter().enumerate().for_each(|(y, line)| {
         line.chars().enumerate().for_each(|(x, c)| {
             if c == '#' {
-                trees.insert(Tree { x, y });
+                trees.insert(Tree {
+                    x: x as i64,
+                    y: y as i64,
+                });
             }
         });
     });
@@ -41,11 +44,13 @@ pub fn part1(input: &str) -> u64 {
 
 pub fn part2(input: &str) -> usize {
     let mut trees = Vec::new();
-    let lines = input.trim().lines().collect::<Vec<_>>();
-    lines.iter().enumerate().for_each(|(y, line)| {
+    input.trim().lines().enumerate().for_each(|(y, line)| {
         line.chars().enumerate().for_each(|(x, c)| {
             if c == '#' {
-                trees.push(Tree { x, y });
+                trees.push(Tree {
+                    x: x as i64,
+                    y: y as i64,
+                });
             }
         });
     });
@@ -53,10 +58,6 @@ pub fn part2(input: &str) -> usize {
     let tree_set = trees.iter().collect::<HashSet<_>>();
     // util inline fn to see if a tree exists in the set.
     // x/y could be negative so handle that.
-    let has_tree = |x: i64, y: i64| match (usize::try_from(x), usize::try_from(y)) {
-        (Ok(x), Ok(y)) => tree_set.contains(&Tree { x, y }),
-        _ => false,
-    };
 
     let total: usize = trees
         .iter()
@@ -66,15 +67,21 @@ pub fn part2(input: &str) -> usize {
                 .iter()
                 .map(|t2| {
                     // Assume t1 -> t2 is one edge.
-                    let (x1, y1) = (t1.x as i64, t1.y as i64);
-                    let (x2, y2) = (t2.x as i64, t2.y as i64);
+                    let (x1, y1) = (t1.x, t1.y);
+                    let (x2, y2) = (t2.x, t2.y);
                     let (dx, dy) = (x2 - x1, y2 - y1);
 
                     // Check both connected edges to see if they end in a valid tree.
                     [(-dy, dx), (dy, -dx)]
                         .into_iter()
                         .filter(|&(rx, ry)| {
-                            has_tree(x1 + rx, y1 + ry) && has_tree(x2 + rx, y2 + ry)
+                            tree_set.contains(&Tree {
+                                x: x1 + rx,
+                                y: y1 + ry,
+                            }) && tree_set.contains(&Tree {
+                                x: x2 + rx,
+                                y: y2 + ry,
+                            })
                         })
                         .count()
                 })
