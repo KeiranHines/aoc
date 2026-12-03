@@ -1,44 +1,11 @@
 //! https://adventofcode.com/2026/day/3
 
-use std::{
-    collections::HashSet,
-    sync::atomic::{AtomicUsize, Ordering},
-};
-
-use itertools::Itertools;
-use rayon::prelude::*;
+use std::collections::HashSet;
 
 #[derive(Ord, PartialOrd, Hash, PartialEq, Eq, Debug)]
 struct Tree {
     x: usize,
     y: usize,
-}
-impl Tree {
-    pub fn dist_sq(&self, other: &Tree) -> i64 {
-        let dx = self.x as i64 - other.x as i64;
-        let dy = self.y as i64 - other.y as i64;
-        dx * dx + dy * dy
-    }
-}
-
-fn is_square(trees: &Vec<&Tree>) -> bool {
-    let mut dists = [
-        trees[0].dist_sq(&trees[1]),
-        trees[0].dist_sq(&trees[2]),
-        trees[0].dist_sq(&trees[3]),
-        trees[1].dist_sq(&trees[2]),
-        trees[1].dist_sq(&trees[3]),
-        trees[2].dist_sq(&trees[3]),
-    ];
-
-    dists.sort_unstable();
-
-    dists[0] > 0
-        && dists[0] == dists[1]
-        && dists[1] == dists[2]
-        && dists[2] == dists[3]
-        && dists[4] == dists[5]
-        && dists[4] == 2 * dists[0]
 }
 
 pub fn part1(input: &str) -> u64 {
@@ -82,20 +49,40 @@ pub fn part2(input: &str) -> usize {
             }
         });
     });
+    // Set for fast lookup
+    let tree_set = trees.iter().collect::<HashSet<_>>();
+    // util inline fn to see if a tree exists in the set.
+    // x/y could be negative so handle that.
+    let has_tree = |x: i64, y: i64| match (usize::try_from(x), usize::try_from(y)) {
+        (Ok(x), Ok(y)) => tree_set.contains(&Tree { x, y }),
+        _ => false,
+    };
 
-    let done = AtomicUsize::new(0);
-    trees
+    let total: usize = trees
         .iter()
-        .combinations(4)
-        .par_bridge()
-        .filter(|sq| {
-            let count = done.fetch_add(1, Ordering::Relaxed) + 1;
-            if count % 100_000_000 == 0 {
-                println!("Processed {count} items");
-            }
-            is_square(sq)
+        .enumerate()
+        .map(|(i, t1)| {
+            trees[i + 1..]
+                .iter()
+                .map(|t2| {
+                    // Assume t1 -> t2 is one edge.
+                    let (x1, y1) = (t1.x as i64, t1.y as i64);
+                    let (x2, y2) = (t2.x as i64, t2.y as i64);
+                    let (dx, dy) = (x2 - x1, y2 - y1);
+
+                    // Check both connected edges to see if they end in a valid tree.
+                    [(-dy, dx), (dy, -dx)]
+                        .into_iter()
+                        .filter(|&(rx, ry)| {
+                            has_tree(x1 + rx, y1 + ry) && has_tree(x2 + rx, y2 + ry)
+                        })
+                        .count()
+                })
+                .sum::<usize>()
         })
-        .count()
+        .sum();
+    // counted valid sides, div 4 to get square counts.
+    total / 4
 }
 
 #[cfg(test)]
@@ -144,21 +131,5 @@ mod tests {
     #[test]
     fn part2_example_2() {
         assert_eq!(part2(EXAMPLE_2), 6);
-    }
-
-    #[test]
-    fn is_square_example() {
-        /*
-        .#...
-        ....#
-        .....
-        #....
-        ...#.*/
-        let t1 = Tree { x: 1, y: 0 };
-        let t2 = Tree { x: 4, y: 1 };
-        let t3 = Tree { x: 0, y: 3 };
-        let t4 = Tree { x: 3, y: 4 };
-        let v = vec![&t1, &t2, &t3, &t4];
-        assert!(is_square(&v));
     }
 }
