@@ -14,7 +14,7 @@ const RANK: [u8; 256] = {
 
 pub fn part1(input: &str) -> usize {
     let s = input.trim_end().as_bytes();
-    // Example doesn't start at r 
+    // Example doesn't start at r
     let mut wraps = (s[0] == b'r') as usize;
     wraps += s
         .windows(2)
@@ -52,6 +52,4 @@ mod tests {
         assert_eq!(part2("groovyyoyo"), 55);
         assert_eq!(part2("roygbvroygbvroygbv"), 103);
     }
-
-    
 }
