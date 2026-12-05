@@ -8,3 +8,10 @@ need_stdout = true
 allow_warnings = true
 background = false
 on_change_strategy = "kill_then_restart"
+
+[jobs.test]
+command = ["cargo", "test", "--", "--nocapture"]
+need_stdout = true
+allow_warnings = true
+# Optional: automatically scroll to the bottom to see your print output
+scroll_anchor = "last"
