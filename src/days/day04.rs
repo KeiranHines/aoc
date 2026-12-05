@@ -1,6 +1,5 @@
 //! https://adventofcode.com/2026/day/4
 
-#[inline(always)]
 fn min_period(line: &[u8]) -> usize {
     // Split the line into a period of n size i.e.
     // o??v???y gets split into 1 char periods, then 2 etc
