@@ -135,25 +135,63 @@ fn str_to_buttons(input: &str) -> Vec<Button> {
         .collect::<Vec<Button>>()
 }
 
-fn permutations_with_repeats<T: Clone>(
-    items: &[T],
-    max_len: usize,
-) -> impl Iterator<Item = Vec<T>> {
-    (1..=max_len)
-        .flat_map(|len| std::iter::repeat_n(items.iter().cloned(), len).multi_cartesian_product())
-}
-
 pub fn part1(input: &str) -> u64 {
-    let mut values = HashSet::new();
     let buttons = str_to_buttons(input);
-    permutations_with_repeats(&buttons, 3).for_each(|s| {
-        let mut m = Microwave::new();
-        for b in s {
-            m.compute(&b);
+    let mut m = Microwave::new();
+
+    let mut seen: HashSet<Vec<u8>> = HashSet::from([vec![]]);
+    let mut queue: VecDeque<Vec<u8>> = VecDeque::from([vec![]]);
+    // Hack backport of part2
+    // Initial state, first for loop is single button press
+    let state = queue.pop_front().unwrap();
+    for b in &buttons {
+        m.state.clone_from(&state);
+        m.compute(b);
+        if !seen.contains(&m.state) {
+            seen.insert(m.state.clone());
+            queue.push_back(m.state.clone());
         }
-        values.insert(m.time());
-    });
-    values.iter().sum()
+    }
+    // Grab the number of states in the queue currently,
+    // That should be all the new states that require a second press.
+    // pop them one and a time and press a second time
+    let second_button = queue.len();
+    for _ in 0..second_button {
+        let state = queue.pop_front().unwrap();
+        for b in &buttons {
+            m.state.clone_from(&state);
+            m.compute(b);
+            if !seen.contains(&m.state) {
+                seen.insert(m.state.clone());
+                queue.push_back(m.state.clone());
+            }
+        }
+    }
+    // Same hack only take the thirds off.
+    let third_button = queue.len();
+    for _ in 0..third_button {
+        let state = queue.pop_front().unwrap();
+        for b in &buttons {
+            m.state.clone_from(&state);
+            m.compute(b);
+            if !seen.contains(&m.state) {
+                seen.insert(m.state.clone());
+                // no point adding the the queue, we'll stop here
+                //queue.push_back(m.state.clone());
+            }
+        }
+    }
+
+    // Oct command can create leading 0 numbers in the cache, that's
+    // not correct. 099 and 99 shouldn't both be in the list.
+    seen.iter()
+        .map(|s| {
+            m.state.clone_from(s);
+            m.time()
+        })
+        .collect::<HashSet<u64>>()
+        .iter()
+        .sum()
 }
 
 pub fn part2(input: &str) -> u64 {
