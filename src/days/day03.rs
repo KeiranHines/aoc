@@ -1,31 +1,61 @@
 //! https://adventofcode.com/2026/day/3
 
-use std::collections::HashSet;
+struct Forset {
+    w: usize,
+    h: usize,
+    grid: Vec<bool>,
+    trees: Vec<(i64, i64)>,
+}
+
+impl Forset {
+    fn parse(input: &str) -> Self {
+        let input = input.trim();
+        let w = input.find('\n').unwrap_or(input.len());
+        // Store the forest as a flat list of true/false for tree or not tree
+        // e.g. ..#... would be F,F,T,F,F,F
+        let grid: Vec<bool> = input
+            .split('\n')
+            .flat_map(|line| line.bytes().map(|b| b == b'#'))
+            .collect();
+        let h = grid.len() / w;
+
+        // List of all trees,
+        let trees: Vec<(i64, i64)> = grid
+            .iter()
+            .enumerate()
+            .filter(|&(_, &t)| t)
+            .map(|(i, _)| ((i % w) as i64, (i / w) as i64))
+            .collect();
+        Forset { w, h, grid, trees }
+    }
+
+    fn is_tree(&self, x: i64, y: i64) -> bool {
+        // Make sure x any y are >0 and within w/h
+        // then check true false value in grid lookup
+        x >= 0
+            && y >= 0
+            && (x as usize) < self.w
+            && (y as usize) < self.h
+            && self.grid[y as usize * self.w + x as usize]
+    }
+}
 
 pub fn part1(input: &str) -> u64 {
-    let mut trees = HashSet::new();
-    let lines = input.trim().lines().collect::<Vec<_>>();
-    let max_y = lines.len() as i64;
-    let max_x = lines[0].len() as i64;
-    lines.iter().enumerate().for_each(|(y, line)| {
-        line.chars().enumerate().for_each(|(x, c)| {
-            if c == '#' {
-                trees.insert((x as i64, y as i64));
-            }
-        });
-    });
-
-    trees.iter().fold(0, |acc, tree| {
+    let forest = Forset::parse(input);
+    forest.trees.iter().fold(0, |acc, tree| {
         let mut c = 0;
-        let min_d = (max_x - tree.0).min(max_y - tree.1);
+        let min_d = (forest.w as i64 - tree.0).min(forest.h as i64 - tree.1);
         for d in 1..min_d {
             let xp = tree.0 + d;
             let yp = tree.1 + d;
-            let tr = (xp, tree.1 );
-            let br = (xp, yp );
-            let bl = (tree.0, yp );
+            let tr = (xp, tree.1);
+            let br = (xp, yp);
+            let bl = (tree.0, yp);
 
-            if trees.contains(&tr) && trees.contains(&br) && trees.contains(&bl) {
+            if forest.is_tree(tr.0, tr.1)
+                && forest.is_tree(br.0, br.1)
+                && forest.is_tree(bl.0, bl.1)
+            {
                 c += 1
             }
         }
@@ -34,24 +64,13 @@ pub fn part1(input: &str) -> u64 {
 }
 
 pub fn part2(input: &str) -> usize {
-    let mut trees = Vec::new();
-    input.trim().lines().enumerate().for_each(|(y, line)| {
-        line.chars().enumerate().for_each(|(x, c)| {
-            if c == '#' {
-                trees.push((x as i64,y as i64));
-            }
-        });
-    });
-    // Set for fast lookup
-    let tree_set = trees.iter().collect::<HashSet<_>>();
-    // util inline fn to see if a tree exists in the set.
-    // x/y could be negative so handle that.
-
-    let total: usize = trees
+    let forest = Forset::parse(input);
+    let total: usize = forest
+        .trees
         .iter()
         .enumerate()
         .map(|(i, t1)| {
-            trees[i + 1..]
+            forest.trees[i + 1..]
                 .iter()
                 .map(|t2| {
                     // Assume t1 -> t2 is one edge.
@@ -63,8 +82,7 @@ pub fn part2(input: &str) -> usize {
                     [(-dy, dx), (dy, -dx)]
                         .into_iter()
                         .filter(|&(rx, ry)| {
-                            tree_set.contains(&(x1 + rx, y1 + ry))
-                            && tree_set.contains(&(x2 + rx,y2 + ry))
+                            forest.is_tree(x1 + rx, y1 + ry) && forest.is_tree(x2 + rx, y2 + ry)
                         })
                         .count()
                 })
