@@ -1,0 +1,10 @@
+# `bacon aoc -- 4`  re-run day 4 on every save (`bacon -- 4` works too: aoc is the default job)
+# `bacon aoc`       re-run every solved day
+default_job = "aoc"
+
+[jobs.aoc]
+command = ["cargo", "aoc"]          # alias: run --release --quiet --
+need_stdout = true
+allow_warnings = true
+background = false
+on_change_strategy = "kill_then_restart"
