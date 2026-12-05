@@ -7,7 +7,7 @@ fn min_period(line: &[u8]) -> usize {
     (1..=line.len())
         .find(|&period| {
             (0..period).all(|offset| {
-                let mut expected = None;
+                let mut expected = b'?';
                 // Check if the period is valid e.g. split the string into
                 // period sized chunks [[o,?],[?,v],[??],[?,y]]
                 // then check that each column only contains one char,
@@ -18,18 +18,25 @@ fn min_period(line: &[u8]) -> usize {
                     .iter()
                     .step_by(period)
                     .filter(|&&c| c != b'?')
-                    .all(|&c| *expected.get_or_insert(c) == c)
+                    .all(|&c| {
+                        if expected == b'?' {
+                            expected = c;
+                        }
+                        expected == c
+                    })
             })
         })
         .unwrap_or(line.len())
 }
 
 pub fn part1(input: &str) -> usize {
-    input.lines().map(|line| min_period(line.as_bytes())).sum()
+    input
+        .split_ascii_whitespace()
+        .fold(0, |acc, line| acc + min_period(line.as_bytes()))
 }
 
 pub fn part2(input: &str) -> usize {
-    let joined: Vec<u8> = input.lines().flat_map(|line| line.bytes()).collect();
+    let joined: Vec<u8> = input.bytes().filter(|b| b != &b'\n').collect();
     min_period(&joined)
 }
 
