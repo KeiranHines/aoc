@@ -9,8 +9,6 @@
 
 use std::collections::{HashSet, VecDeque};
 
-use itertools::Itertools;
-
 #[derive(Debug, Clone)]
 enum Button {
     Append { val: u8 },
@@ -66,8 +64,8 @@ impl Microwave {
         }
     }
 
-    fn time(&self) -> u64 {
-        self.state.iter().join("").parse().unwrap_or(0)
+    fn value(&self) -> u64 {
+        self.state.iter().fold(0, |acc, &d| acc * 10 + d as u64)
     }
     fn num_to_state(&mut self, n: u64) {
         if n == 0 {
@@ -91,11 +89,11 @@ impl Microwave {
                 }
             }
             Button::Multiply { val } => {
-                let n = self.state.iter().join("").parse::<u64>().unwrap_or(0) * (*val) as u64;
+                let n = self.value() * (*val) as u64;
                 self.num_to_state(n);
             }
             Button::Divide { val } => {
-                let n = self.state.iter().join("").parse::<u64>().unwrap_or(0) / *val as u64;
+                let n = self.value() / *val as u64;
                 self.num_to_state(n);
             }
             Button::Replace { a, b } => {
@@ -111,7 +109,7 @@ impl Microwave {
                 }
             }
             Button::Oct => {
-                let n = self.state.iter().join("").parse::<u64>().unwrap_or(0);
+                let n = self.value();
                 let next: Vec<u8> = format!("{:o}", n)
                     .to_string()
                     .chars()
@@ -126,6 +124,10 @@ impl Microwave {
             }
         };
     }
+}
+
+fn value(digits: &[u8]) -> u64 {
+    digits.iter().fold(0, |acc, &d| acc * 10 + d as u64)
 }
 
 fn str_to_buttons(input: &str) -> Vec<Button> {
@@ -185,10 +187,7 @@ pub fn part1(input: &str) -> u64 {
     // Oct command can create leading 0 numbers in the cache, that's
     // not correct. 099 and 99 shouldn't both be in the list.
     seen.iter()
-        .map(|s| {
-            m.state.clone_from(s);
-            m.time()
-        })
+        .map(|s| value(s))
         .collect::<HashSet<u64>>()
         .iter()
         .sum()
@@ -217,10 +216,7 @@ pub fn part2(input: &str) -> u64 {
     // Oct command can create leading 0 numbers in the cache, that's
     // not correct. 099 and 99 shouldn't both be in the list.
     seen.iter()
-        .map(|s| {
-            m.state.clone_from(s);
-            m.time()
-        })
+        .map(|s| value(s))
         .collect::<HashSet<u64>>()
         .iter()
         .sum()
@@ -240,7 +236,7 @@ mod tests {
         for b in buttons {
             m.compute(&b);
         }
-        assert_eq!(m.time(), 1);
+        assert_eq!(m.value(), 1);
     }
 
     #[test]
@@ -251,7 +247,7 @@ mod tests {
         for b in buttons {
             m.compute(&b);
         }
-        assert_eq!(m.time(), 999);
+        assert_eq!(m.value(), 999);
     }
 
     #[test]
@@ -262,7 +258,7 @@ mod tests {
         for b in buttons {
             m.compute(&b);
         }
-        assert_eq!(m.time(), 89);
+        assert_eq!(m.value(), 89);
     }
 
     #[test]
@@ -273,7 +269,7 @@ mod tests {
         for b in buttons {
             m.compute(&b);
         }
-        assert_eq!(m.time(), 3);
+        assert_eq!(m.value(), 3);
     }
 
     #[test]
@@ -287,14 +283,14 @@ mod tests {
         for b in buttons {
             m.compute(&b);
         }
-        assert_eq!(m.time(), 9999);
+        assert_eq!(m.value(), 9999);
     }
 
     #[test]
     fn button_add() {
         let mut m = Microwave::new();
         m.compute(&Button::Append { val: 1 });
-        assert_eq!(m.time(), 1);
+        assert_eq!(m.value(), 1);
     }
 
     #[test]
@@ -302,7 +298,7 @@ mod tests {
         let mut m = Microwave::new();
         m.state.push(2);
         m.compute(&Button::Multiply { val: 3 });
-        assert_eq!(m.time(), 6);
+        assert_eq!(m.value(), 6);
     }
 
     #[test]
@@ -311,7 +307,7 @@ mod tests {
         m.state.push(1);
         m.state.push(0);
         m.compute(&Button::Divide { val: 5 });
-        assert_eq!(m.time(), 2);
+        assert_eq!(m.value(), 2);
     }
 
     #[test]
@@ -320,7 +316,7 @@ mod tests {
         m.state.push(1);
         m.state.push(0);
         m.compute(&Button::Replace { a: 1, b: 3 });
-        assert_eq!(m.time(), 30);
+        assert_eq!(m.value(), 30);
     }
 
     #[test]
@@ -329,7 +325,7 @@ mod tests {
         m.state.push(1);
         m.state.push(0);
         m.compute(&Button::Bksp);
-        assert_eq!(m.time(), 1);
+        assert_eq!(m.value(), 1);
     }
 
     #[test]
@@ -339,7 +335,7 @@ mod tests {
         m.state.push(2);
         m.state.push(3);
         m.compute(&Button::Oct {});
-        assert_eq!(m.time(), 173);
+        assert_eq!(m.value(), 173);
     }
 
     #[test]
