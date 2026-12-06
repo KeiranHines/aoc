@@ -3,7 +3,9 @@
 # `cargo aoc 3`        run day 3 only
 # `cargo aoc fetch 3`  download day 3's input
 # `cargo aoc readme`   run every day and write the timing table into README.md
+# `cargo flame 3`       flamegraph of day 3 -> flamegraph.svg (`cargo flame 3 2` for part 2)
 aoc = "run --release --quiet --"
+flame = "run --quiet --bin flame --"   # launcher, see src/bin/flame.rs
 
 [build]
 # Use every instruction this CPU supports (AVX2 etc.). Times become machine-specific.

@@ -3,3 +3,7 @@
 /inputs/*.txt
 # AoC session cookie
 .session
+# Profiler output
+flamegraph.svg
+perf.data
+perf.data.old
