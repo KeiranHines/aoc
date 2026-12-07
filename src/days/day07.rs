@@ -17,7 +17,7 @@ enum Instruction {
     At {
         loc: String,
         // TODO: May need to be i32 or i64, assuming 0,0 is min
-        coord: (u32, u32),
+        coord: (i32, i32),
     },
     From {
         loc: String,
@@ -32,11 +32,15 @@ enum Instruction {
 }
 
 impl Instruction {
-    fn loc(&'a self) -> &'a str {
+    fn loc(&self) -> &str {
         match self {
-            Self::At { loc, coord } => &loc,
-            Self::From { loc, dist, from } => loc,
-            Self::Between { loc, a, b } => loc,
+            Self::At { loc, coord: _ } => &loc,
+            Self::From {
+                loc,
+                dist: _,
+                from: _,
+            } => loc,
+            Self::Between { loc, a: _, b: _ } => loc,
         }
     }
 
@@ -49,7 +53,7 @@ impl Instruction {
                 Self::At {
                     loc: parts[0].to_string(),
 
-                    coord: (x.parse::<u32>().unwrap(), y.parse::<u32>().unwrap()),
+                    coord: (x.parse::<i32>().unwrap(), y.parse::<i32>().unwrap()),
                 }
             }
             5 => {
@@ -76,6 +80,22 @@ impl Instruction {
     }
 }
 
+fn solve(target: &str, map: &HashMap<String, Instruction>) -> (i32, i32) {
+    let next = map.get(target).unwrap();
+    match next {
+        Instruction::At { loc: _, coord } => *coord,
+        Instruction::From { loc: _, dist, from } => {
+            let (x, y) = solve(from, map);
+            (x + dist.0, y + dist.1)
+        }
+        Instruction::Between { loc: _, a, b } => {
+            let (x1, y1) = solve(a, map);
+            let (x2, y2) = solve(b, map);
+            ((x1 + x2) / 2, (y1 + y2) / 2)
+        }
+    }
+}
+
 pub fn part1(input: &str) -> String {
     // Find SHOVEL Instruction,
     // Figure out What its dependencies are.
@@ -87,14 +107,11 @@ pub fn part1(input: &str) -> String {
         .lines()
         .filter_map(|line| {
             let i = Instruction::from(line);
-            Some((i.loc(), i))
+            Some((i.loc().to_string(), i))
         })
         .collect();
-
-    let mut next = instructions.get("SHOVEL").unwrap();
-    loop {}
-
-    "".to_string()
+    let loc = solve("SHOVEL", &mut instructions);
+    format!("{},{}", loc.0, loc.1)
 }
 
 pub fn part2(_input: &str) -> crate::Unsolved {
