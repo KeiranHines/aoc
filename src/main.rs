@@ -2,7 +2,7 @@ use std::hint::black_box;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use std::{env, fs, process};
 
-use aoc::{days, get, input_path, Day, Part, DAYS, YEAR};
+use aoc::{DAYS, Day, Part, YEAR, days, get, input_path};
 
 mod memory;
 use memory::Usage;
